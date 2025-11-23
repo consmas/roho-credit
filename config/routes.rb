@@ -9,4 +9,6 @@ Rails.application.routes.draw do
     resources :institutions, only: [:index]
     resources :financing_applications, only: [:create, :show]
   end
+
+  get "/checkout/popup", to: "checkout#popup"
 end

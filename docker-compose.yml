@@ -1,0 +1,22 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: roho_credit_db
+    environment:
+      POSTGRES_USER: ${PGUSER:-roho_credit}
+      POSTGRES_PASSWORD: ${PGPASSWORD:-roho_credit}
+      POSTGRES_DB: ${PGDATABASE:-roho_credit_development}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PGUSER:-roho_credit} -d ${PGDATABASE:-roho_credit_development}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db_data:

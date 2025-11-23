@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roho Credit Checkout</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --accent: #06b6d4;
+      --accent-2: #a855f7;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 10% 20%, rgba(6,182,212,0.08), transparent 25%),
+                  radial-gradient(circle at 80% 10%, rgba(168,85,247,0.08), transparent 25%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal {
+      width: min(960px, 96vw);
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 28px;
+    }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    p.lead { margin: 0 0 16px; color: var(--muted); }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 16px; }
+    label { display: block; font-size: 13px; margin-bottom: 6px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px;
+      background: #0b1224; border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px; color: var(--text); font-size: 14px;
+    }
+    textarea { min-height: 80px; }
+    .full { grid-column: 1 / -1; }
+    .actions { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+    button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: none; color: white; padding: 12px 18px; border-radius: 10px;
+      font-weight: 600; cursor: pointer; box-shadow: 0 10px 30px rgba(6,182,212,0.3);
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .error { color: var(--danger); font-size: 13px; }
+    .success { color: #34d399; font-size: 13px; }
+    .badge { background: rgba(255,255,255,0.06); padding: 6px 10px; border-radius: 999px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div>
+        <h1>Roho Credit</h1>
+        <p class="lead">Apply for checkout financing. Your details will be shared with the selected institution.</p>
+      </div>
+      <span class="badge">Secure</span>
+    </div>
+
+    <form id="checkout-form">
+      <div>
+        <label>Order ID</label>
+        <input name="external_order_id" placeholder="ORDER-123" required>
+      </div>
+      <div>
+        <label>Amount (GHS)</label>
+        <input name="amount_ghs" type="number" min="0.01" step="0.01" placeholder="1250.00" required>
+      </div>
+      <div>
+        <label>Currency</label>
+        <input name="currency" value="GHS" required>
+      </div>
+      <div>
+        <label>Institution</label>
+        <select name="institution_id" required>
+          <option value="">Select institution</option>
+          <% @institutions.each do |inst| %>
+            <option value="<%= inst.id %>"><%= inst.name %></option>
+          <% end %>
+        </select>
+      </div>
+
+      <div>
+        <label>First name</label>
+        <input name="customer_first_name" required>
+      </div>
+      <div>
+        <label>Last name</label>
+        <input name="customer_last_name" required>
+      </div>
+      <div>
+        <label>Email</label>
+        <input name="customer_email" type="email" required>
+      </div>
+      <div>
+        <label>Phone</label>
+        <input name="customer_phone" required>
+      </div>
+      <div>
+        <label>Date of birth</label>
+        <input name="customer_date_of_birth" type="date">
+      </div>
+      <div>
+        <label>ID number</label>
+        <input name="id_number" placeholder="ID / SSN / National ID">
+      </div>
+
+      <div>
+        <label>Employment status</label>
+        <input name="employment_status" placeholder="employed / self-employed">
+      </div>
+      <div>
+        <label>Employer name</label>
+        <input name="employer_name">
+      </div>
+      <div>
+        <label>Monthly income (GHS)</label>
+        <input name="monthly_income_ghs" type="number" min="0" step="0.01">
+      </div>
+
+      <div class="full">
+        <label>Address</label>
+        <input name="customer_address">
+      </div>
+      <div>
+        <label>City</label>
+        <input name="customer_city">
+      </div>
+      <div>
+        <label>Country</label>
+        <input name="customer_country" placeholder="GH">
+      </div>
+
+      <div class="full">
+        <label>Notes (optional)</label>
+        <textarea name="notes" placeholder="Extra details for the institution"></textarea>
+      </div>
+
+      <div class="full" style="display:flex;gap:10px;align-items:flex-start;">
+        <input type="checkbox" id="consent" name="consent_given" required style="width:auto;margin-top:4px;">
+        <label for="consent" style="color:var(--muted);">I consent to share my information with the selected financial institution.</label>
+      </div>
+
+      <div class="actions">
+        <button type="submit">Submit Application</button>
+        <span id="status" class="muted"></span>
+      </div>
+      <input type="hidden" id="merchant-key" value="<%= ENV.fetch('ROHO_MERCHANT_API_KEY', '') %>">
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("checkout-form");
+    const statusEl = document.getElementById("status");
+    const merchantKey = document.getElementById("merchant-key").value;
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusEl.textContent = "Submitting...";
+      statusEl.className = "muted";
+
+      if (!merchantKey) {
+        statusEl.textContent = "Missing merchant API key (set ROHO_MERCHANT_API_KEY).";
+        statusEl.className = "error";
+        return;
+      }
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      data.consent_given = form.consent.checked;
+
+      const rawAmount = data.amount_ghs;
+      delete data.amount_ghs;
+
+      const amountGhs = parseFloat(rawAmount);
+      if (Number.isNaN(amountGhs) || amountGhs <= 0) {
+        statusEl.textContent = "Enter a valid amount in GHS.";
+        statusEl.className = "error";
+        return;
+      }
+      data.amount_cents = Math.round(amountGhs * 100);
+
+      if (data.monthly_income_ghs) {
+        const incomeGhs = parseFloat(data.monthly_income_ghs);
+        if (Number.isNaN(incomeGhs) || incomeGhs < 0) {
+          statusEl.textContent = "Enter a valid monthly income in GHS.";
+          statusEl.className = "error";
+          return;
+        }
+        data.monthly_income_cents = Math.round(incomeGhs * 100);
+      }
+      delete data.monthly_income_ghs;
+      if (data.notes) {
+        data.metadata = { notes: data.notes };
+      }
+
+      const payload = { financing_application: data };
+      const body = JSON.stringify(payload);
+
+      try {
+        const res = await fetch("/api/financing_applications", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${merchantKey}`
+          },
+          body
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          statusEl.textContent = json.errors ? json.errors.join(", ") : json.error || "Failed to submit";
+          statusEl.className = "error";
+        } else {
+          statusEl.textContent = "Application submitted. Status: " + json.status + " (ID " + json.id + ")";
+          statusEl.className = "success";
+          form.reset();
+        }
+      } catch (err) {
+        statusEl.textContent = "Network error: " + err.message;
+        statusEl.className = "error";
+      }
+    });
+  </script>
+</body>
+</html>

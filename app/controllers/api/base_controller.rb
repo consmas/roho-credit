@@ -24,6 +24,8 @@ module Api
 
     def verify_signature!(secret)
       provided = request.headers["X-Roho-Signature"].to_s
+      # In development/testing, allow calls without signature to simplify manual testing.
+      return if provided.blank? && !Rails.env.production?
       expected = RohoSignature.sign(secret, request.raw_post.to_s)
       return if RohoSignature.secure_compare(expected, provided)
 
