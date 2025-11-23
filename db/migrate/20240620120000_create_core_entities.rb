@@ -26,7 +26,7 @@ class CreateCoreEntities < ActiveRecord::Migration[8.0]
       t.string :status, null: false, default: "pending"
       t.string :external_order_id, null: false
       t.integer :amount_cents, null: false
-      t.string :currency, null: false, default: "USD"
+      t.string :currency, null: false, default: "GHS"
       t.string :customer_first_name, null: false
       t.string :customer_last_name, null: false
       t.string :customer_email, null: false
