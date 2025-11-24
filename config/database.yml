@@ -86,3 +86,23 @@ production:
   password: <%= ENV.fetch("ROHO_DB_PASSWORD", "") %>
   host: localhost
   pool: 5
+
+  # Optional separate connections for Rails 8 multi-DB features (queue/cache/cable).
+  # Pointing them to the primary DB so Solid Cable has a config.
+  queue:
+    adapter: postgresql
+    encoding: unicode
+    database: roho_credit
+    username: rails
+    password: <%= ENV.fetch("ROHO_DB_PASSWORD", "") %>
+    host: localhost
+    pool: 5
+
+  cable:
+    adapter: postgresql
+    encoding: unicode
+    database: roho_credit
+    username: rails
+    password: <%= ENV.fetch("ROHO_DB_PASSWORD", "") %>
+    host: localhost
+    pool: 5
