@@ -79,20 +79,10 @@ test:
 # for a full overview on how database connection configuration can be specified.
 #
 production:
-  primary: &primary_production
-    <<: *default
-    database: roho_credit_production
-    username: roho_credit
-    password: <%= ENV["ROHO_CREDIT_DATABASE_PASSWORD"] %>
-  cache:
-    <<: *primary_production
-    database: roho_credit_production_cache
-    migrations_paths: db/cache_migrate
-  queue:
-    <<: *primary_production
-    database: roho_credit_production_queue
-    migrations_paths: db/queue_migrate
-  cable:
-    <<: *primary_production
-    database: roho_credit_production_cable
-    migrations_paths: db/cable_migrate
+  adapter: postgresql
+  encoding: unicode
+  database: roho_credit
+  username: rails
+  password: <%= ENV.fetch("ROHO_DB_PASSWORD", "") %>
+  host: localhost
+  pool: 5
