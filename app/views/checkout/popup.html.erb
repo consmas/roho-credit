@@ -179,16 +179,12 @@
       const data = Object.fromEntries(new FormData(form).entries());
       data.consent_given = form.consent.checked;
 
-      const rawAmount = data.amount_ghs;
-      delete data.amount_ghs;
-
-      const amountGhs = parseFloat(rawAmount);
+      const amountGhs = parseFloat(data.amount_ghs);
       if (Number.isNaN(amountGhs) || amountGhs <= 0) {
         statusEl.textContent = "Enter a valid amount in GHS.";
         statusEl.className = "error";
         return;
       }
-      data.amount_cents = Math.round(amountGhs * 100);
 
       if (data.monthly_income_ghs) {
         const incomeGhs = parseFloat(data.monthly_income_ghs);
@@ -197,9 +193,7 @@
           statusEl.className = "error";
           return;
         }
-        data.monthly_income_cents = Math.round(incomeGhs * 100);
       }
-      delete data.monthly_income_ghs;
       if (data.notes) {
         data.metadata = { notes: data.notes };
       }

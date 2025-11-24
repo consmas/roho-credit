@@ -32,6 +32,7 @@ module Api
         :institution_id,
         :external_order_id,
         :amount_cents,
+        :amount_ghs,
         :currency,
         :customer_first_name,
         :customer_last_name,
@@ -45,6 +46,7 @@ module Api
         :employment_status,
         :employer_name,
         :monthly_income_cents,
+        :monthly_income_ghs,
         :consent_given,
         metadata: {}
       )
