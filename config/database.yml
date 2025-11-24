@@ -102,3 +102,11 @@ production:
     password: <%= ENV.fetch("ROHO_DB_PASSWORD", "") %>
     host: localhost
     pool: 5
+
+  cache:
+    <<: *default
+    database: roho_credit
+    username: rails
+    password: <%= ENV.fetch("ROHO_DB_PASSWORD", "") %>
+    host: localhost
+    pool: 5
