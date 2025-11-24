@@ -79,19 +79,16 @@ test:
 # for a full overview on how database connection configuration can be specified.
 #
 production:
-  adapter: postgresql
-  encoding: unicode
-  database: roho_credit
-  username: rails
-  password: <%= ENV.fetch("ROHO_DB_PASSWORD", "") %>
-  host: localhost
-  pool: 5
+  primary:
+    <<: *default
+    database: roho_credit
+    username: rails
+    password: <%= ENV.fetch("ROHO_DB_PASSWORD", "") %>
+    host: localhost
+    pool: 5
 
-  # Optional separate connections for Rails 8 multi-DB features (queue/cache/cable).
-  # Pointing them to the primary DB so Solid Cable has a config.
   queue:
-    adapter: postgresql
-    encoding: unicode
+    <<: *default
     database: roho_credit
     username: rails
     password: <%= ENV.fetch("ROHO_DB_PASSWORD", "") %>
@@ -99,8 +96,7 @@ production:
     pool: 5
 
   cable:
-    adapter: postgresql
-    encoding: unicode
+    <<: *default
     database: roho_credit
     username: rails
     password: <%= ENV.fetch("ROHO_DB_PASSWORD", "") %>
