@@ -187,15 +187,21 @@
 
       const res = await fetch("/api/signatures", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({ api_key: key, body: message })
       });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || "Failed to sign request");
+      const text = await res.text();
+      let parsed = {};
+      if (text) {
+        try { parsed = JSON.parse(text); } catch (e) { parsed = { raw: text }; }
       }
-      const json = await res.json();
-      return json.signature;
+      if (!res.ok) {
+        throw new Error(parsed.error || "Failed to sign request");
+      }
+      if (!parsed.signature) {
+        throw new Error("Signature service returned no signature");
+      }
+      return parsed.signature;
     }
 
     // Prefill fields (e.g., from query params passed by the host checkout page)
