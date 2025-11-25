@@ -165,6 +165,21 @@
     const statusEl = document.getElementById("status");
     const merchantKey = document.getElementById("merchant-key").value;
 
+    // Prefill fields (e.g., from query params passed by the host checkout page)
+    const params = new URLSearchParams(window.location.search);
+    const prefill = (field, value) => {
+      if (!value) return;
+      const el = form.elements.namedItem(field);
+      if (el) el.value = value;
+    };
+    prefill("external_order_id", params.get("external_order_id") || params.get("order_id"));
+    const amountParam = params.get("amount_ghs") || params.get("amount");
+    if (amountParam) {
+      const parsed = parseFloat(amountParam);
+      if (!Number.isNaN(parsed)) prefill("amount_ghs", parsed.toString());
+    }
+    prefill("currency", params.get("currency"));
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       statusEl.textContent = "Submitting...";
