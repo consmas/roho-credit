@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   namespace :api do
     resources :institutions, only: [:index]
     resources :financing_applications, only: [:create, :show]
+    post :signatures, to: "signatures#create"
   end
 
   get "/checkout/popup", to: "checkout#popup"
