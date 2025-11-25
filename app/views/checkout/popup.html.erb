@@ -165,6 +165,23 @@
     const statusEl = document.getElementById("status");
     const merchantKey = document.getElementById("merchant-key").value;
 
+    // Minimal HMAC-SHA256 Base64 helper using Web Crypto
+    async function hmacSha256Base64(key, message) {
+      const enc = new TextEncoder();
+      const cryptoKey = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(key),
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign"]
+      );
+      const signature = await crypto.subtle.sign("HMAC", cryptoKey, enc.encode(message));
+      const bytes = new Uint8Array(signature);
+      let binary = "";
+      bytes.forEach((b) => { binary += String.fromCharCode(b); });
+      return btoa(binary);
+    }
+
     // Prefill fields (e.g., from query params passed by the host checkout page)
     const params = new URLSearchParams(window.location.search);
     const prefill = (field, value) => {
@@ -217,11 +234,13 @@
       const body = JSON.stringify(payload);
 
       try {
+        const signature = await hmacSha256Base64(merchantKey, body);
         const res = await fetch("/api/financing_applications", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${merchantKey}`
+            "Authorization": `Bearer ${merchantKey}`,
+            "X-Roho-Signature": signature
           },
           body
         });

@@ -69,7 +69,7 @@ $payload = [
         "consent_given" => true,
     ],
 ];
-$body = json_encode($payload);
+$body = json_encode($payload); // sign the exact JSON string you send
 $secret = env('ROHO_API_KEY');
 $signature = base64_encode(hash_hmac('sha256', $body, $secret, true));
 
@@ -77,7 +77,8 @@ $response = Http::withHeaders([
     'Authorization' => 'Bearer '.$secret,
     'X-Roho-Signature' => $signature,
     'Content-Type' => 'application/json',
-])->post('http://165.232.104.182/api/financing_applications', $payload);
+])->withBody($body, 'application/json') // ensure the body matches what you signed
+  ->post('http://165.232.104.182/api/financing_applications');
 
 if ($response->failed()) {
     // handle $response->body()
